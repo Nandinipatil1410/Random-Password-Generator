@@ -1,11 +1,19 @@
+function secureRandomInt(max) {
+    const array = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    let value;
+    do {
+        window.crypto.getRandomValues(array);
+        value = array[0];
+    } while (value >= limit);
+    return value % max;
+}
 
 function generatePassword() {
-
-
-    const passwordLength = 8;
+    const passwordLength = 16;
     const includeLowercase = true;
     const includeUppercase = true;
-    const includeNumbers = true
+    const includeNumbers = true;
     const includeSymbols = true;
 
     const lowerCase = "abcdefghijklmnopqrstuvwxyz";
@@ -21,23 +29,15 @@ function generatePassword() {
     allowedChars += includeNumbers ? numbers : "";
     allowedChars += includeSymbols ? symbols : "";
 
-
-
     for (let i = 0; i < passwordLength; i++) {
-        if (i === 0)  //first letter should always be character
-        {
-
-            const randomIndex = Math.floor(Math.random() * 52)
+        if (i === 0) { // first letter should always be alphabetic
+            const randomIndex = secureRandomInt(52);
             password += allowedChars[randomIndex];
-
-        }
-        else {
-
-            const randomIndex = Math.floor(Math.random() * allowedChars.length)
+        } else {
+            const randomIndex = secureRandomInt(allowedChars.length);
             password += allowedChars[randomIndex];
         }
     }
-
 
     const result = document.getElementById("result");
     result.textContent = `Password: ${password}`;
